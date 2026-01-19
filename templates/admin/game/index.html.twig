@@ -1,0 +1,81 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Administration des Matchs{% endblock %}
+
+{% block body %}
+<div class="container mt-4">
+    <h1>🎛️ Console d'Administration</h1>
+
+    {# CONFLITS #}
+    {% if conflicts %}
+        <div class="alert alert-danger mt-4">
+            <h3>⚠️ ATTENTION : {{ conflicts|length }} Conflit(s) à résoudre</h3>
+            <table class="table table-danger">
+                <thead>
+                    <tr>
+                        <th>Match</th>
+                        <th>P1 déclare...</th>
+                        <th>P2 déclare...</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% for game in conflicts %}
+                    <tr>
+                        <td>{{ game.player1.email }} vs {{ game.player2.email }}</td>
+                        <td>
+                            Vainqueur : {{ game.declaredWinnerByPlayer1 ? game.declaredWinnerByPlayer1.email : '?' }}
+                        </td>
+                        <td>
+                            Vainqueur : {{ game.declaredWinnerByPlayer2 ? game.declaredWinnerByPlayer2.email : '?' }}
+                        </td>
+                        <td>
+                            <a href="{{ path('admin_game_edit', {'id': game.id}) }}" class="btn btn-sm btn-dark">
+                                Trancher le litige
+                            </a>
+                        </td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="alert alert-success mt-4">
+            ✅ Aucun conflit en cours. Tout roule.
+        </div>
+    {% endif %}
+
+    <hr>
+
+    {# LISTE GLOBALE #}
+    <h3>Tous les matchs</h3>
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Tournoi</th>
+                <th>Participants</th>
+                <th>Statut</th>
+                <th>Vainqueur</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for game in games %}
+            <tr>
+                <td>{{ game.tournament.name }}</td>
+                <td>{{ game.player1.email }} vs {{ game.player2.email }}</td>
+                <td>
+                    <span class="badge bg-{{ game.status == 'FINISHED' ? 'success' : (game.status == 'CONFLICT' ? 'danger' : 'secondary') }}">
+                        {{ game.status }}
+                    </span>
+                </td>
+                <td>{{ game.winner ? game.winner.email : '-' }}</td>
+                <td>
+                    <a href="{{ path('admin_game_edit', {'id': game.id}) }}" class="btn btn-sm btn-outline-primary">Modifier</a>
+                </td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

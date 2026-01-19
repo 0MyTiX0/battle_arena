@@ -1,0 +1,43 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Édition du Match{% endblock %}
+
+{% block body %}
+<div class="container mt-4">
+    <h1>Arbitrage du match</h1>
+    
+    <div class="card bg-light mb-4">
+        <div class="card-body">
+            <h5 class="card-title">Rappel des faits (Déclarations des joueurs)</h5>
+            <ul>
+                <li><strong>Joueur 1 ({{ game.player1.email }})</strong> a déclaré vainqueur : 
+                    <span class="text-primary">{{ game.declaredWinnerByPlayer1 ? game.declaredWinnerByPlayer1.email : 'Aucun vote' }}</span>
+                </li>
+                <li><strong>Joueur 2 ({{ game.player2.email }})</strong> a déclaré vainqueur : 
+                    <span class="text-primary">{{ game.declaredWinnerByPlayer2 ? game.declaredWinnerByPlayer2.email : 'Aucun vote' }}</span>
+                </li>
+            </ul>
+        </div>
+    </div>
+
+    {{ form_start(form) }}
+        <div class="row">
+            <div class="col-md-6">{{ form_row(form.player1) }}</div>
+            <div class="col-md-6">{{ form_row(form.player2) }}</div>
+        </div>
+        
+        <div class="alert alert-warning">
+            <strong>Zone de décision :</strong> Désignez le vainqueur officiel ci-dessous.
+        </div>
+        
+        {{ form_row(form.winner) }}
+        {{ form_row(form.status) }}
+        {{ form_row(form.tournament) }}
+        {{ form_row(form.round) }}
+
+        <button class="btn btn-success w-100">Enregistrer la décision</button>
+    {{ form_end(form) }}
+
+    <a href="{{ path('admin_game_index') }}" class="btn btn-link mt-3">Retour à la liste</a>
+</div>
+{% endblock %}
