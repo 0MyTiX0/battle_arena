@@ -5,9 +5,10 @@ namespace App\Form;
 use App\Entity\Game;
 use App\Entity\Tournament;
 use App\Entity\User;
+use App\Enum\GameStatus;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\AbstractType;
-use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
+use Symfony\Component\Form\Extension\Core\Type\EnumType;
 use Symfony\Component\Form\Extension\Core\Type\IntegerType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
@@ -39,12 +40,8 @@ class GameAdminType extends AbstractType
                 'required' => false,
                 'placeholder' => 'En attente...',
             ])
-            ->add('status', ChoiceType::class, [
-                'choices' => [
-                    'En attente' => 'PENDING',
-                    'En conflit' => 'CONFLICT',
-                    'Terminé' => 'FINISHED',
-                ],
+            ->add('status', EnumType::class, [
+                'class' => GameStatus::class,
                 'label' => 'Statut du match'
             ])
             ->add('round', IntegerType::class, [

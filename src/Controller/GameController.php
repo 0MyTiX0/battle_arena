@@ -3,6 +3,7 @@
 namespace App\Controller;
 
 use App\Entity\Game;
+use App\Enum\GameStatus;
 use App\Form\GameResultType;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -50,10 +51,10 @@ class GameController extends AbstractController
             if ($p1Vote && $p2Vote) {
                 if ($p1Vote === $p2Vote) {
                     $game->setWinner($p1Vote);
-                    $game->setStatus('FINISHED');
+                    $game->setStatus(GameStatus::FINISHED);
                     $this->addFlash('success', 'Match validé ! Félicitations au vainqueur.');
                 } else {
-                    $game->setStatus('CONFLICT');
+                    $game->setStatus(GameStatus::CONFLICT);
                     $this->addFlash('danger', 'Conflit détecté ! Un administrateur va trancher.');
                 }
             } else {

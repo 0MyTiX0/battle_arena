@@ -16,13 +16,13 @@
                 VS 
                 <span class="badge bg-danger">{{ game.player2.email }}</span>
             </h2>
-            <p class="card-text mt-3">Statut : <strong>{{ game.status }}</strong></p>
+            <p class="card-text mt-3">Statut : <strong>{{ game.status.value }}</strong></p>
             
-            {% if game.status == 'FINISHED' %}
+            {% if game.status.value == 'FINISHED' %}
                 <div class="alert alert-success">
                     Vainqueur officiel : {{ game.winner.email }} 🏆
                 </div>
-            {% elseif game.status == 'CONFLICT' %}
+            {% elseif game.status.value == 'CONFLICT' %}
                 <div class="alert alert-warning">
                     ⚠️ Ce match est en conflit. Veuillez attendre la décision d'un administrateur.
                 </div>
@@ -32,7 +32,7 @@
 
     {% set currentUserHasVoted = (app.user == game.player1 and game.declaredWinnerByPlayer1) or (app.user == game.player2 and game.declaredWinnerByPlayer2) %}
 
-    {% if game.status != 'FINISHED' and game.status != 'CONFLICT' %}
+    {% if game.status.value != 'FINISHED' and game.status.value != 'CONFLICT' %}
         {% if not currentUserHasVoted %}
             <div class="card">
                 <div class="card-body">
@@ -51,6 +51,6 @@
         {% endif %}
     {% endif %}
 
-    <a href="{{ path('app_tournament_index') }}" class="btn btn-secondary mt-3">Retour au tournoi</a>
+    <a href="{{ path('app_home') }}" class="btn btn-secondary mt-3">Retour à l'accueil</a>
 </div>
 {% endblock %}

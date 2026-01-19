@@ -3,6 +3,7 @@
 namespace App\Controller\Admin;
 
 use App\Entity\Game;
+use App\Enum\GameStatus;
 use App\Form\GameAdminType;
 use App\Repository\GameRepository;
 use Doctrine\ORM\EntityManagerInterface;
@@ -19,7 +20,7 @@ class GameController extends AbstractController
     #[Route('/', name: 'admin_game_index', methods: ['GET'])]
     public function index(GameRepository $gameRepository): Response
     {
-        $conflicts = $gameRepository->findBy(['status' => 'CONFLICT']);
+        $conflicts = $gameRepository->findBy(['status' => GameStatus::CONFLICT]);
         
         $allGames = $gameRepository->findBy([], ['id' => 'DESC']);
 
@@ -36,8 +37,8 @@ class GameController extends AbstractController
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
-            if ($game->getWinner() && $game->getStatus() === 'CONFLICT') {
-                 $game->setStatus('FINISHED');
+            if ($game->getWinner() && $game->getStatus() === GameStatus::CONFLICT) {
+                 $game->setStatus(GameStatus::FINISHED);
             }
 
             $entityManager->flush();
@@ -53,5 +54,15 @@ class GameController extends AbstractController
         ]);
     }
     
-    // Vous pouvez ajouter une route 'delete' si nécessaire, mais rarement utile pour un match
+    // Rajouter une méthode pour supprimer un match si besoin
+
+    #[Route('/admin/tournament/{id}/pdf', name: 'admin_tournament_pdf')]
+    public function generatePdf(int $id, MessageBusInterface $bus): Response
+    {
+        $bus->dispatch(new GenerateTournamentPdf($id));
+
+        $this->addFlash('success', 'La génération du PDF est lancée en fond ! Il sera disponible dans quelques secondes.');
+
+        return $this->redirectToRoute('admin_game_index'); // Ou vers la liste des tournois
+    }
 }
