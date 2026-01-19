@@ -1,0 +1,56 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Match : {{ game.player1.email }} vs {{ game.player2.email }}{% endblock %}
+
+{% block body %}
+<div class="container mt-5">
+    <h1>Arène de Combat</h1>
+    
+    <div class="card mb-4 text-center">
+        <div class="card-header">
+            Match de {{ game.tournament.name }} - Tour {{ game.round }}
+        </div>
+        <div class="card-body">
+            <h2 class="card-title">
+                <span class="badge bg-primary">{{ game.player1.email }}</span>
+                VS 
+                <span class="badge bg-danger">{{ game.player2.email }}</span>
+            </h2>
+            <p class="card-text mt-3">Statut : <strong>{{ game.status }}</strong></p>
+            
+            {% if game.status == 'FINISHED' %}
+                <div class="alert alert-success">
+                    Vainqueur officiel : {{ game.winner.email }} 🏆
+                </div>
+            {% elseif game.status == 'CONFLICT' %}
+                <div class="alert alert-warning">
+                    ⚠️ Ce match est en conflit. Veuillez attendre la décision d'un administrateur.
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    {% set currentUserHasVoted = (app.user == game.player1 and game.declaredWinnerByPlayer1) or (app.user == game.player2 and game.declaredWinnerByPlayer2) %}
+
+    {% if game.status != 'FINISHED' and game.status != 'CONFLICT' %}
+        {% if not currentUserHasVoted %}
+            <div class="card">
+                <div class="card-body">
+                    <h3>Déclarer le résultat</h3>
+                    <p>Le match est terminé ? Dites-nous qui a gagné.</p>
+                    
+                    {{ form_start(form) }}
+                        {{ form_widget(form) }}
+                    {{ form_end(form) }}
+                </div>
+            </div>
+        {% else %}
+            <div class="alert alert-info">
+                Vous avez déjà déclaré votre résultat. En attente de l'adversaire...
+            </div>
+        {% endif %}
+    {% endif %}
+
+    <a href="{{ path('app_tournament_index') }}" class="btn btn-secondary mt-3">Retour au tournoi</a>
+</div>
+{% endblock %}
