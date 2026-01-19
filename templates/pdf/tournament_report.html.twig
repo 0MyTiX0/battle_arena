@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Rapport du Tournoi</title>
+    <style>
+        body { font-family: sans-serif; }
+        h1 { color: #2c3e50; text-align: center; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th, td { border: 1px solid #ddd; padding: 8px; }
+        th { background-color: #f2f2f2; }
+        .winner { color: green; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <h1>Rapport : {{ tournament.name }}</h1>
+    <p>Généré le {{ "now"|date("d/m/Y H:i") }}</p>
+
+    <h2>Résultats des Matchs</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>Tour</th>
+                <th>Joueur 1</th>
+                <th>Joueur 2</th>
+                <th>Vainqueur</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for game in games %}
+            <tr>
+                <td>{{ game.round }}</td>
+                <td>{{ game.player1.email }}</td>
+                <td>{{ game.player2.email }}</td>
+                <td class="winner">
+                    {{ game.winner ? game.winner.email : 'En cours' }}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</body>
+</html>

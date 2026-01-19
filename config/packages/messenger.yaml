@@ -6,6 +6,7 @@ framework:
             # https://symfony.com/doc/current/messenger.html#transport-configuration
             async:
                 dsn: "%env(MESSENGER_TRANSPORT_DSN)%"
+                "%env(MESSENGER_TRANSPORT_OPTIONS)%":
                 options:
                     use_notify: true
                     check_delayed_interval: 60000
@@ -25,6 +26,7 @@ framework:
             Symfony\Component\Notifier\Message\SmsMessage: async
             App\Message\SendWelcomeEmail: async
             App\Message\SendAdminNotification: async
+            App\Message\GenerateTournamentPdf: async
 
             # Route your messages to the transports
             # 'App\Message\YourMessage': async
