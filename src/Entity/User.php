@@ -21,12 +21,12 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
-    #[Groups(['user:read', 'sporty:read'])]
+    #[Groups(['user:read'])]
     #[OA\Property(description: 'Identifiant unique de l\'utilisateur', example: 1)]
     private ?int $id = null;
 
     #[ORM\Column(length: 180)]
-    #[Groups(['user:read', 'user:write', 'sporty:read'])]
+    #[Groups(['user:read', 'user:write'])]
     #[OA\Property(description: 'Adresse email de l\'utilisateur', example: 'user@example.com')]
     private ?string $email = null;
 

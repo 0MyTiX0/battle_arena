@@ -16,15 +16,5 @@ services:
     App\:
         resource: "../src/"
 
-    # explicit wiring for the TeamPdfGenerator to inject the project dir
-    App\Service\TeamPdfGenerator:
-        arguments:
-            $projectDir: "%kernel.project_dir%"
-
-    # explicit wiring for the GenerateTeamPdfMessageHandler to inject the project dir
-    App\MessageHandler\GenerateTeamPdfMessageHandler:
-        arguments:
-            $projectDir: "%kernel.project_dir%"
-
     # add more service definitions when explicit configuration is needed
     # please note that last definitions always *replace* previous ones
