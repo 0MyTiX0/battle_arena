@@ -1,0 +1,83 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Ajouter un Sport{% endblock %}
+
+{% block body %}
+    <div class="container mt-5">
+        <div class="row justify-content-center">
+            <div class="col-md-10 col-lg-8">
+                <!-- Messages Flash -->
+                {% for message in app.flashes('success') %}
+                    <div class="alert alert-success alert-dismissible fade show" role="alert">
+                        <i class="bi bi-check-circle-fill me-2"></i>
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                {% endfor %}
+
+                {% for message in app.flashes('error') %}
+                    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                        <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                {% endfor %}
+
+                <div class="card shadow-lg">
+                    <div class="card-header bg-success text-white">
+                        <h2 class="mb-0">
+                            <i class="bi bi-trophy-fill me-2"></i>
+                            Ajouter un Nouveau Sport
+                        </h2>
+                    </div>
+                    <div class="card-body p-4">
+                        {{ form_start(form, {'attr': {'class': 'needs-validation', 'novalidate': 'novalidate'}}) }}
+                            
+                            <div class="mb-4">
+                                {{ form_label(form.sportName, 'Nom du sport', {'label_attr': {'class': 'form-label fw-bold'}}) }}
+                                <div class="input-group">
+                                    <span class="input-group-text bg-success text-white">
+                                        <i class="bi bi-activity"></i>
+                                    </span>
+                                    {{ form_widget(form.sportName, {'attr': {'class': 'form-control', 'placeholder': 'Ex: Football, Basketball, Tennis...'}}) }}
+                                </div>
+                                {{ form_errors(form.sportName) }}
+                            </div>
+
+                            <div class="mb-4">
+                                {{ form_label(form.shortDescription, 'Description courte', {'label_attr': {'class': 'form-label fw-bold'}}) }}
+                                {{ form_widget(form.shortDescription, {'attr': {'class': 'form-control', 'placeholder': 'Résumé en quelques mots...', 'rows': '2'}}) }}
+                                {{ form_errors(form.shortDescription) }}
+                                <div class="form-text">
+                                    <i class="bi bi-info-circle me-1"></i>
+                                    Un résumé bref du sport (1-2 phrases)
+                                </div>
+                            </div>
+
+                            <div class="mb-4">
+                                {{ form_label(form.description, 'Description complète', {'label_attr': {'class': 'form-label fw-bold'}}) }}
+                                {{ form_widget(form.description, {'attr': {'class': 'form-control', 'placeholder': 'Décrivez le sport en détail : règles, histoire, caractéristiques...', 'rows': '6'}}) }}
+                                {{ form_errors(form.description) }}
+                                <div class="form-text">
+                                    <i class="bi bi-info-circle me-1"></i>
+                                    Description détaillée incluant les règles, l'histoire et les caractéristiques du sport
+                                </div>
+                            </div>
+
+                            <hr class="my-4">
+
+                            <div class="d-grid gap-2 d-md-flex justify-content-md-between align-items-center">
+                                <a href="{{ path('app_home') }}" class="btn btn-outline-secondary">
+                                    <i class="bi bi-arrow-left me-1"></i>
+                                    Annuler
+                                </a>
+                                {{ form_widget(form.save, {'attr': {'class': 'btn btn-success btn-lg px-5'}}) }}
+                            </div>
+
+                        {{ form_end(form) }}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

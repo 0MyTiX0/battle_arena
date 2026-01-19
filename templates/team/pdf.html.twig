@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <style>
+        body { font-family: DejaVu Sans, sans-serif; font-size: 12px; }
+        .header { text-align: center; margin-bottom: 20px }
+        .logo { max-width: 200px; margin: 0 auto 10px }
+        .logo img { max-width: 600px; max-height: 300px; width: auto; height: auto; display: block; margin: 0 auto; }
+        .meta { margin-bottom: 10px }
+        .description { white-space: pre-wrap }
+    </style>
+</head>
+<body>
+    <div class="header">
+        {% if logoData %}
+            <div class="logo"><img src="{{ logoData }}" alt="{{ team.name }}"></div>
+        {% endif %}
+        <h1>{{ team.name }}</h1>
+        <div class="meta">
+            <strong>Sport :</strong> {{ team.sport.sportName }}<br>
+            <strong>Nombre de joueurs :</strong> {{ team.nbplayer }}<br>
+            <strong>Créée le :</strong> {{ team.createdAt ? team.createdAt|date('d/m/Y H:i') : '' }}
+        </div>
+    </div>
+
+    <div class="description">
+        {{ team.description }}
+    </div>
+</body>
+</html>

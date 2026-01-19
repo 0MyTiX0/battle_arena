@@ -1,0 +1,80 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Add Sporty{% endblock %}
+
+{% block body %}
+
+{% block navbar %}
+    {% include 'partials/navbar.html.twig' %}
+{% endblock %}
+    <div class="container mt-5">
+        <div class="row justify-content-center">
+            <div class="col-md-8 col-lg-6">
+                <div class="card shadow">
+                    <div class="card-header bg-primary text-white">
+                        <h2 class="mb-0">
+                            <i class="bi bi-person-plus-fill me-2"></i>
+                            Ajouter un Nouveau Sportif
+                        </h2>
+                    </div>
+                    <div class="card-body p-4">
+                        {{ form_start(form, {'attr': {'class': 'needs-validation', 'novalidate': 'novalidate'}}) }}
+                            
+                            <div class="mb-3">
+                                {{ form_label(form.name, null, {'label_attr': {'class': 'form-label fw-bold'}}) }}
+                                {{ form_widget(form.name, {'attr': {'class': 'form-control', 'placeholder': 'Entrez le nom du sportif'}}) }}
+                                {{ form_errors(form.name) }}
+                            </div>
+
+                            <div class="row mb-3">
+                                <div class="col-md-6">
+                                    {{ form_label(form.height, null, {'label_attr': {'class': 'form-label fw-bold'}}) }}
+                                    {{ form_widget(form.height, {'attr': {'class': 'form-control', 'placeholder': 'Ex: 1.85', 'step': '0.01'}}) }}
+                                    {{ form_errors(form.height) }}
+                                </div>
+                                <div class="col-md-6">
+                                    {{ form_label(form.weight, null, {'label_attr': {'class': 'form-label fw-bold'}}) }}
+                                    {{ form_widget(form.weight, {'attr': {'class': 'form-control', 'placeholder': 'Ex: 75', 'step': '0.1'}}) }}
+                                    {{ form_errors(form.weight) }}
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                {{ form_label(form.dateOfBirth, null, {'label_attr': {'class': 'form-label fw-bold'}}) }}
+                                {{ form_widget(form.dateOfBirth, {'attr': {'class': 'form-control'}}) }}
+                                {{ form_errors(form.dateOfBirth) }}
+                                <div class="form-text">
+                                    <i class="bi bi-exclamation-circle me-1"></i>
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                {{ form_label(form.description, null, {'label_attr': {'class': 'form-label fw-bold'}}) }}
+                                {{ form_widget(form.description, {'attr': {'class': 'form-control', 'placeholder': 'Décrivez le sportif...', 'rows': '4'}}) }}
+                                {{ form_errors(form.description) }}
+                                {{ form_help(form.description) }}
+                            </div>
+
+                            <div class="mb-4">
+                                {{ form_label(form.shortDescription, null, {'label_attr': {'class': 'form-label fw-bold'}}) }}
+                                {{ form_widget(form.shortDescription, {'attr': {'class': 'form-control', 'placeholder': 'Résumé court...', 'rows': '2'}}) }}
+                                {{ form_errors(form.shortDescription) }}
+                            </div>
+
+                            <hr class="my-4">
+
+                            <div class="d-grid gap-2 d-md-flex justify-content-md-between">
+                                <a href="{{ path('app_sportif') }}" class="btn btn-outline-secondary">
+                                    <i class="bi bi-arrow-left me-1"></i>
+                                    Retour
+                                </a>
+                                {{ form_widget(form.save, {'attr': {'class': 'btn btn-primary btn-lg px-4'}}) }}
+                            </div>
+
+                        {{ form_end(form) }}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
