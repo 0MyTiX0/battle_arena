@@ -25,12 +25,6 @@ class Game
     #[ORM\ManyToOne(inversedBy: 'wonMatches')]
     private ?User $winner = null;
 
-    #[ORM\Column(nullable: true)]
-    private ?int $scorePlayer1 = null;
-
-    #[ORM\Column(nullable: true)]
-    private ?int $scorePlayer2 = null;
-
     #[ORM\Column(enumType: GameStatus::class)]
     private ?GameStatus $status = null;
 
@@ -43,6 +37,12 @@ class Game
     #[ORM\ManyToOne(inversedBy: 'games')]
     #[ORM\JoinColumn(nullable: false)]
     private ?Tournament $tournament = null;
+
+    #[ORM\ManyToOne]
+    private ?User $declaredWinnerByPlayer1 = null;
+
+    #[ORM\ManyToOne]
+    private ?User $declaredWinnerByPlayer2 = null;
 
     public function getId(): ?int
     {
@@ -81,30 +81,6 @@ class Game
     public function setWinner(?User $winner): static
     {
         $this->winner = $winner;
-
-        return $this;
-    }
-
-    public function getScorePlayer1(): ?int
-    {
-        return $this->scorePlayer1;
-    }
-
-    public function setScorePlayer1(?int $scorePlayer1): static
-    {
-        $this->scorePlayer1 = $scorePlayer1;
-
-        return $this;
-    }
-
-    public function getScorePlayer2(): ?int
-    {
-        return $this->scorePlayer2;
-    }
-
-    public function setScorePlayer2(?int $scorePlayer2): static
-    {
-        $this->scorePlayer2 = $scorePlayer2;
 
         return $this;
     }
@@ -155,5 +131,46 @@ class Game
         $this->tournament = $tournament;
 
         return $this;
+    }
+
+    public function getDeclaredWinnerByPlayer1(): ?User
+    {
+        return $this->declaredWinnerByPlayer1;
+    }
+
+    public function setDeclaredWinnerByPlayer1(?User $declaredWinnerByPlayer1): static
+    {
+        $this->declaredWinnerByPlayer1 = $declaredWinnerByPlayer1;
+
+        return $this;
+    }
+
+    public function getDeclaredWinnerByPlayer2(): ?User
+    {
+        return $this->declaredWinnerByPlayer2;
+    }
+
+    public function setDeclaredWinnerByPlayer2(?User $declaredWinnerByPlayer2): static
+    {
+        $this->declaredWinnerByPlayer2 = $declaredWinnerByPlayer2;
+
+        return $this;
+    }
+
+    public function validateGame(ExecutionContextInterface $context, $payload): void
+    {
+        // 1. Un joueur ne peut pas jouer contre lui-même
+        if ($this->player1 === $this->player2) {
+            $context->buildViolation('Les deux joueurs doivent être différents.')
+                ->atPath('player2')
+                ->addViolation();
+        }
+
+        // 2. Le gagnant doit être l'un des participants
+        if ($this->winner && $this->winner !== $this->player1 && $this->winner !== $this->player2) {
+            $context->buildViolation('Le vainqueur doit participer au match.')
+                ->atPath('winner')
+                ->addViolation();
+        }
     }
 }
