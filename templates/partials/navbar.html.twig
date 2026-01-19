@@ -15,6 +15,12 @@
                     </a>
                 </li>
                 
+                <li class="nav-item">
+                    <a class="nav-link" href="{{ path('app_tournament_index') }}">
+                        <i class="bi bi-trophy"></i> Tournois
+                    </a>
+                </li>
+                
                 {% if is_granted('ROLE_USER') %}
                     <li class="nav-item dropdown">
                         <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">

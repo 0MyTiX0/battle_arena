@@ -1,0 +1,53 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Tournois{% endblock %}
+
+{% block body %}
+<div class="container mt-5">
+    <h1 class="mb-4">🏆 Tous les Tournois</h1>
+
+    <div class="row">
+        {% for tournament in tournaments %}
+            <div class="col-md-6 col-lg-4 mb-4">
+                <div class="card h-100">
+                    <div class="card-header">
+                        {% if tournament.status.value == 'OPEN' %}
+                            <span class="badge bg-info float-end">Ouvert</span>
+                        {% elseif tournament.status.value == 'STARTED' %}
+                            <span class="badge bg-success float-end">En cours</span>
+                        {% else %}
+                            <span class="badge bg-secondary float-end">Terminé</span>
+                        {% endif %}
+                        <h5 class="card-title mb-0">{{ tournament.name }}</h5>
+                    </div>
+                    <div class="card-body">
+                        <p class="card-text">
+                            <i class="bi bi-calendar-event"></i> <strong>Début :</strong> {{ tournament.startDate|date('d/m/Y') }}<br>
+                            <i class="bi bi-calendar-check"></i> <strong>Fin :</strong> {{ tournament.endDate|date('d/m/Y') }}<br>
+                            <i class="bi bi-people"></i> <strong>Joueurs max :</strong> {{ tournament.maxPlayers }}
+                        </p>
+                        
+                        {% set gamesCount = tournament.games|length %}
+                        {% if gamesCount > 0 %}
+                            <p class="mb-0">
+                                <i class="bi bi-controller"></i> {{ gamesCount }} match(s)
+                            </p>
+                        {% endif %}
+                    </div>
+                    <div class="card-footer">
+                        <a href="{{ path('app_tournament_show', {id: tournament.id}) }}" class="btn btn-primary btn-sm w-100">
+                            Voir les détails
+                        </a>
+                    </div>
+                </div>
+            </div>
+        {% else %}
+            <div class="col-12">
+                <div class="alert alert-info">
+                    <i class="bi bi-info-circle"></i> Aucun tournoi pour le moment.
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}
