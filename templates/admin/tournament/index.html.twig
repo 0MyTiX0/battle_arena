@@ -1,0 +1,115 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Gestion des Tournois{% endblock %}
+
+{% block body %}
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>🏆 Gestion des Tournois</h1>
+        <a href="{{ path('admin_tournament_new') }}" class="btn btn-success">
+            <i class="bi bi-plus-circle"></i> Créer un tournoi
+        </a>
+    </div>
+
+    {% for message in app.flashes('success') %}
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    {% endfor %}
+
+    {% if tournaments|length > 0 %}
+        <div class="table-responsive">
+            <table class="table table-striped table-hover">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Nom</th>
+                        <th>Dates</th>
+                        <th>Statut</th>
+                        <th>Joueurs</th>
+                        <th>Matchs</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for tournament in tournaments %}
+                        <tr>
+                            <td><strong>{{ tournament.name }}</strong></td>
+                            <td>
+                                <small>
+                                    Du {{ tournament.startDate|date('d/m/Y') }}<br>
+                                    au {{ tournament.endDate|date('d/m/Y') }}
+                                </small>
+                            </td>
+                            <td>
+                                {% if tournament.status.value == 'OPEN' %}
+                                    <span class="badge bg-info">Ouvert</span>
+                                {% elseif tournament.status.value == 'STARTED' %}
+                                    <span class="badge bg-success">En cours</span>
+                                {% else %}
+                                    <span class="badge bg-secondary">Terminé</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {{ tournament.participants|length }} / {{ tournament.maxPlayers }}
+                                {% if tournament.participants|length >= tournament.maxPlayers %}
+                                    <span class="badge bg-danger">Complet</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ tournament.games|length }} match(s)</td>
+                            <td>
+                                <div class="btn-group btn-group-sm" role="group">
+                                    <a href="{{ path('app_tournament_show', {id: tournament.id}) }}" 
+                                       class="btn btn-outline-primary" 
+                                       title="Voir">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+                                    <a href="{{ path('admin_tournament_edit', {id: tournament.id}) }}" 
+                                       class="btn btn-outline-warning" 
+                                       title="Modifier">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                    <button type="button" 
+                                            class="btn btn-outline-danger" 
+                                            data-bs-toggle="modal" 
+                                            data-bs-target="#deleteModal{{ tournament.id }}"
+                                            title="Supprimer">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </div>
+
+                                <!-- Modal de confirmation de suppression -->
+                                <div class="modal fade" id="deleteModal{{ tournament.id }}" tabindex="-1">
+                                    <div class="modal-dialog">
+                                        <div class="modal-content">
+                                            <div class="modal-header">
+                                                <h5 class="modal-title">Confirmer la suppression</h5>
+                                                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                            </div>
+                                            <div class="modal-body">
+                                                Êtes-vous sûr de vouloir supprimer le tournoi "{{ tournament.name }}" ?
+                                            </div>
+                                            <div class="modal-footer">
+                                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                                                <form method="post" action="{{ path('admin_tournament_delete', {id: tournament.id}) }}" style="display: inline;">
+                                                    <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ tournament.id) }}">
+                                                    <button type="submit" class="btn btn-danger">Supprimer</button>
+                                                </form>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="alert alert-info">
+            <i class="bi bi-info-circle"></i> Aucun tournoi créé pour le moment.
+            <a href="{{ path('admin_tournament_new') }}" class="alert-link">Créer le premier tournoi</a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
