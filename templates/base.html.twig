@@ -15,10 +15,8 @@
         {% endblock %}
     </head>
     <body>
-        {% block body %}
-            {% block navbar %}
-                {% include 'partials/navbar.html.twig' %}
-            {% endblock %}
-        {% endblock %}
+        {% include 'partials/navbar.html.twig' %}
+        
+        {% block body %}{% endblock %}
     </body>
 </html>

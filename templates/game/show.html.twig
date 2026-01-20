@@ -51,6 +51,15 @@
         {% endif %}
     {% endif %}
 
-    <a href="{{ path('app_home') }}" class="btn btn-secondary mt-3">Retour à l'accueil</a>
+    <div class="mt-3">
+        {% if game.tournament %}
+            <a href="{{ path('app_tournament_show', {id: game.tournament.id}) }}" class="btn btn-secondary">
+                <i class="bi bi-arrow-left"></i> Retour au tournoi
+            </a>
+        {% endif %}
+        <a href="{{ path('app_home') }}" class="btn btn-outline-secondary">
+            <i class="bi bi-house"></i> Accueil
+        </a>
+    </div>
 </div>
 {% endblock %}
