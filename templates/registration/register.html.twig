@@ -1,30 +1,55 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Register{% endblock %}
+{% block title %}Inscription - Battle Arena{% endblock %}
 
 {% block body %}
-<div class="container mt-5">
+<div class="container py-5">
     <div class="row justify-content-center">
-        <div class="col-md-6">
+        <div class="col-md-5">
+            <div class="text-center mb-4">
+                <h1 class="display-6 fw-bold"><i class="bi bi-person-plus"></i> Inscription</h1>
+                <p class="text-muted">Rejoignez la communauté Battle Arena</p>
+            </div>
+            
             <div class="card">
-                <div class="card-header">
-                    <h1 class="h3 mb-0">Créer un compte</h1>
+                <div class="card-header text-center">
+                    <i class="bi bi-trophy fs-1 text-warning"></i>
                 </div>
-                <div class="card-body">
-                    {{ form_start(registrationForm) }}
-                        {{ form_row(registrationForm.email) }}
-                        {{ form_row(registrationForm.plainPassword, {
-                            label: 'Mot de passe'
-                        }) }}
-                        {{ form_row(registrationForm.roles) }}
+                <div class="card-body p-4">
+                    {{ form_start(registrationForm, {'attr': {'class': 'needs-validation'}}) }}
+                        <div class="mb-3">
+                            {{ form_label(registrationForm.email, 'Email', {'label_attr': {'class': 'form-label'}}) }}
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="bi bi-envelope"></i></span>
+                                {{ form_widget(registrationForm.email, {'attr': {'class': 'form-control form-control-lg', 'placeholder': 'votre@email.com'}}) }}
+                            </div>
+                            {{ form_errors(registrationForm.email) }}
+                        </div>
+                        
+                        <div class="mb-3">
+                            {{ form_label(registrationForm.plainPassword, 'Mot de passe', {'label_attr': {'class': 'form-label'}}) }}
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="bi bi-lock"></i></span>
+                                {{ form_widget(registrationForm.plainPassword, {'attr': {'class': 'form-control form-control-lg', 'placeholder': '••••••••'}}) }}
+                            </div>
+                            {{ form_errors(registrationForm.plainPassword) }}
+                        </div>
+                        
+                        <div class="mb-4">
+                            {{ form_label(registrationForm.roles, 'Type de compte', {'label_attr': {'class': 'form-label'}}) }}
+                            {{ form_widget(registrationForm.roles, {'attr': {'class': 'form-select form-select-lg'}}) }}
+                            {{ form_errors(registrationForm.roles) }}
+                        </div>
 
-                        <div class="d-flex justify-content-between mt-3">
-                            <a href="{{ path('app_login') }}" class="btn btn-secondary">
-                                <i class="bi bi-arrow-left"></i> Retour à la connexion
+                        <button class="btn btn-success btn-lg w-100 mb-3" type="submit">
+                            <i class="bi bi-check-circle"></i> Créer mon compte
+                        </button>
+                        
+                        <div class="text-center">
+                            <p class="text-muted mb-0">Déjà inscrit ?</p>
+                            <a href="{{ path('app_login') }}" class="btn btn-link">
+                                <i class="bi bi-box-arrow-in-right"></i> Se connecter
                             </a>
-                            <button class="btn btn-success">
-                                <i class="bi bi-person-plus"></i> S'inscrire
-                            </button>
                         </div>
                     {{ form_end(registrationForm) }}
                 </div>

@@ -1,44 +1,33 @@
-<nav class="navbar navbar-expand-lg navbar-dark bg-dark shadow-sm">
-    <div class="container-fluid">
-        <a class="navbar-brand fw-bold" href="{{ path('app_home') }}">
-            🏆 Battle Arena
+<nav class="navbar navbar-expand-lg navbar-dark shadow-lg" style="background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);">
+    <div class="container">
+        <a class="navbar-brand fw-bold d-flex align-items-center" href="{{ path('app_home') }}">
+            <i class="bi bi-trophy-fill text-warning me-2 fs-4"></i>
+            <span>Battle Arena</span>
         </a>
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+        <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
             <span class="navbar-toggler-icon"></span>
         </button>
         
         <div class="collapse navbar-collapse" id="navbarNav">
             <ul class="navbar-nav me-auto">
                 <li class="nav-item">
-                    <a class="nav-link" href="{{ path('app_home') }}">
-                        <i class="bi bi-house-door"></i> Accueil
+                    <a class="nav-link px-3" href="{{ path('app_home') }}">
+                        <i class="bi bi-house-door-fill"></i> Accueil
                     </a>
                 </li>
                 
                 <li class="nav-item">
-                    <a class="nav-link" href="{{ path('app_tournament_index') }}">
-                        <i class="bi bi-trophy"></i> Tournois
+                    <a class="nav-link px-3" href="{{ path('app_tournament_index') }}">
+                        <i class="bi bi-trophy-fill"></i> Tournois
                     </a>
                 </li>
                 
-                {% if is_granted('ROLE_USER') %}
-                    <li class="nav-item dropdown">
-                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
-                            <i class="bi bi-controller"></i> Mes Matchs
-                        </a>
-                        <ul class="dropdown-menu">
-                            <li><a class="dropdown-item" href="{{ path('app_game_show', {id: 1}) }}">Match 1 (J1 vs J2)</a></li>
-                            <li><a class="dropdown-item" href="{{ path('app_game_show', {id: 2}) }}">Match 2 (J3 vs J4)</a></li>
-                        </ul>
-                    </li>
-                {% endif %}
-                
                 {% if is_granted('ROLE_ADMIN') %}
                     <li class="nav-item dropdown">
-                        <a class="nav-link dropdown-toggle text-warning" href="#" role="button" data-bs-toggle="dropdown">
-                            <i class="bi bi-shield-lock"></i> Administration
+                        <a class="nav-link dropdown-toggle px-3 text-warning" href="#" role="button" data-bs-toggle="dropdown">
+                            <i class="bi bi-shield-lock-fill"></i> Administration
                         </a>
-                        <ul class="dropdown-menu">
+                        <ul class="dropdown-menu dropdown-menu-dark">
                             <li><a class="dropdown-item" href="{{ path('admin_game_index') }}">
                                 <i class="bi bi-controller"></i> Gestion des matchs
                             </a></li>
@@ -50,20 +39,33 @@
                 {% endif %}
             </ul>
             
-            <ul class="navbar-nav ms-auto">
+            <ul class="navbar-nav ms-auto align-items-center">
                 {% if app.user %}
                     <li class="nav-item dropdown">
-                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
-                            <i class="bi bi-person-circle"></i> {{ app.user.email }}
+                        <a class="nav-link dropdown-toggle d-flex align-items-center gap-2 px-3" href="#" role="button" data-bs-toggle="dropdown">
+                            <span class="bg-primary rounded-circle d-inline-flex align-items-center justify-content-center" style="width: 32px; height: 32px;">
+                                <i class="bi bi-person-fill text-white"></i>
+                            </span>
+                            <span class="d-none d-md-inline">{{ app.user.email|split('@')[0] }}</span>
                         </a>
-                        <ul class="dropdown-menu dropdown-menu-end">
-                            <li><h6 class="dropdown-header">Connecté en tant que</h6></li>
+                        <ul class="dropdown-menu dropdown-menu-dark dropdown-menu-end">
+                            <li><h6 class="dropdown-header">
+                                <i class="bi bi-person-circle"></i> Mon compte
+                            </h6></li>
                             <li><span class="dropdown-item-text small text-muted">{{ app.user.email }}</span></li>
                             <li><hr class="dropdown-divider"></li>
                             {% if is_granted('ROLE_ADMIN') %}
-                                <li><span class="dropdown-item-text"><span class="badge bg-warning text-dark">Admin</span></span></li>
+                                <li class="px-3 py-1">
+                                    <span class="badge bg-warning text-dark">
+                                        <i class="bi bi-shield-fill"></i> Administrateur
+                                    </span>
+                                </li>
                             {% else %}
-                                <li><span class="dropdown-item-text"><span class="badge bg-info">Joueur</span></span></li>
+                                <li class="px-3 py-1">
+                                    <span class="badge bg-info">
+                                        <i class="bi bi-controller"></i> Joueur
+                                    </span>
+                                </li>
                             {% endif %}
                             <li><hr class="dropdown-divider"></li>
                             <li>
@@ -75,13 +77,13 @@
                     </li>
                 {% else %}
                     <li class="nav-item">
-                        <a class="nav-link" href="{{ path('app_login') }}">
+                        <a class="nav-link px-3" href="{{ path('app_login') }}">
                             <i class="bi bi-box-arrow-in-right"></i> Connexion
                         </a>
                     </li>
-                    <li class="nav-item">
-                        <a class="nav-link btn btn-outline-success btn-sm ms-2" href="{{ path('register') }}">
-                            <i class="bi bi-person-plus"></i> Inscription
+                    <li class="nav-item ms-2">
+                        <a class="btn btn-outline-light btn-sm px-3" href="{{ path('register') }}">
+                            <i class="bi bi-person-plus-fill"></i> Inscription
                         </a>
                     </li>
                 {% endif %}

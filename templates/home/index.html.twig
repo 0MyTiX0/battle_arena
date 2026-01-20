@@ -1,15 +1,81 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Hello HomeController!{% endblock %}
-
-{% block navbar %}
-    {% include 'partials/navbar.html.twig' %}
-{% endblock %}
+{% block title %}Accueil - Battle Arena{% endblock %}
 
 {% block body %}
-<div class="container mt-4 text-center">
-    <h1>Bienvenue sur Battle Arena ! 🏟️</h1>
-    <p class="lead">La plateforme ultime pour organiser et gérer vos tournois</p>
+<div class="hero-section text-center">
+    <div class="container">
+        <h1 class="display-3 fw-bold mb-4">🏆 Battle Arena</h1>
+        <p class="lead fs-4 mb-4">La plateforme ultime pour organiser et gérer vos tournois de jeux vidéo</p>
+        {% if not app.user %}
+            <a href="{{ path('register') }}" class="btn btn-light btn-lg px-5 py-3 me-3">
+                <i class="bi bi-person-plus"></i> Rejoindre l'arène
+            </a>
+            <a href="{{ path('app_login') }}" class="btn btn-outline-light btn-lg px-5 py-3">
+                <i class="bi bi-box-arrow-in-right"></i> Connexion
+            </a>
+        {% else %}
+            <a href="{{ path('app_tournament_index') }}" class="btn btn-light btn-lg px-5 py-3">
+                <i class="bi bi-trophy"></i> Voir les tournois
+            </a>
+        {% endif %}
+    </div>
+</div>
+
+<div class="container">
+    <div class="row g-4 mb-5">
+        <div class="col-md-4">
+            <div class="stats-card h-100">
+                <i class="bi bi-trophy"></i>
+                <h3>Tournois</h3>
+                <p class="text-muted">Participez à des compétitions passionnantes</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="stats-card h-100">
+                <i class="bi bi-controller"></i>
+                <h3>Matchs</h3>
+                <p class="text-muted">Affrontez d'autres joueurs en duel</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="stats-card h-100">
+                <i class="bi bi-people"></i>
+                <h3>Communauté</h3>
+                <p class="text-muted">Rejoignez des milliers de joueurs</p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="row g-4">
+        <div class="col-md-6">
+            <div class="card h-100">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="bi bi-lightning-charge"></i> Action rapide</h5>
+                </div>
+                <div class="card-body">
+                    <p class="card-text">Découvrez les tournois disponibles et inscrivez-vous pour montrer vos talents !</p>
+                    <a href="{{ path('app_tournament_index') }}" class="btn btn-primary w-100">
+                        <i class="bi bi-eye"></i> Explorer les tournois
+                    </a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card h-100">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="bi bi-info-circle"></i> Comment ça marche ?</h5>
+                </div>
+                <div class="card-body">
+                    <ul class="list-unstyled">
+                        <li class="mb-2"><i class="bi bi-1-circle text-primary"></i> Créez votre compte</li>
+                        <li class="mb-2"><i class="bi bi-2-circle text-primary"></i> Inscrivez-vous à un tournoi</li>
+                        <li class="mb-2"><i class="bi bi-3-circle text-primary"></i> Jouez vos matchs</li>
+                        <li class="mb-2"><i class="bi bi-4-circle text-primary"></i> Remportez la victoire !</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
     </div>
 </div>
 {% endblock %}

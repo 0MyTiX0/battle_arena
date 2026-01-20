@@ -1,103 +1,163 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}{{ tournament.name }}{% endblock %}
+{% block title %}{{ tournament.name }} - Battle Arena{% endblock %}
 
 {% block body %}
-<div class="container mt-5">
+<div class="page-header">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+                <h1><i class="bi bi-trophy"></i> {{ tournament.name }}</h1>
+                <p class="lead mb-0">
+                    <i class="bi bi-calendar"></i> {{ tournament.startDate|date('d/m/Y') }} - {{ tournament.endDate|date('d/m/Y') }}
+                </p>
+            </div>
+            {% if tournament.status.value == 'OPEN' %}
+                <span class="badge bg-info fs-4 px-4 py-2">
+                    <i class="bi bi-unlock"></i> Ouvert
+                </span>
+            {% elseif tournament.status.value == 'STARTED' %}
+                <span class="badge bg-success fs-4 px-4 py-2 pulse">
+                    <i class="bi bi-play-circle"></i> En cours
+                </span>
+            {% else %}
+                <span class="badge bg-secondary fs-4 px-4 py-2">
+                    <i class="bi bi-check-circle"></i> Terminé
+                </span>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<div class="container">
     {% for message in app.flashes('success') %}
         <div class="alert alert-success alert-dismissible fade show" role="alert">
-            {{ message }}
+            <i class="bi bi-check-circle"></i> {{ message }}
             <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
         </div>
     {% endfor %}
     {% for message in app.flashes('error') %}
         <div class="alert alert-danger alert-dismissible fade show" role="alert">
-            {{ message }}
+            <i class="bi bi-exclamation-triangle"></i> {{ message }}
             <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
         </div>
     {% endfor %}
     {% for message in app.flashes('warning') %}
         <div class="alert alert-warning alert-dismissible fade show" role="alert">
-            {{ message }}
+            <i class="bi bi-exclamation-circle"></i> {{ message }}
             <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
         </div>
     {% endfor %}
 
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <h1>{{ tournament.name }}</h1>
-        {% if tournament.status.value == 'OPEN' %}
-            <span class="badge bg-info fs-5">Ouvert</span>
-        {% elseif tournament.status.value == 'STARTED' %}
-            <span class="badge bg-success fs-5">En cours</span>
-        {% else %}
-            <span class="badge bg-secondary fs-5">Terminé</span>
-        {% endif %}
-    </div>
-
-    <div class="card mb-4">
-        <div class="card-body">
-            <h5 class="card-title">Informations du tournoi</h5>
-            <div class="row">
-                <div class="col-md-6">
-                    <p><i class="bi bi-calendar-event"></i> <strong>Date de début :</strong> {{ tournament.startDate|date('d/m/Y à H:i') }}</p>
-                    <p><i class="bi bi-calendar-check"></i> <strong>Date de fin :</strong> {{ tournament.endDate|date('d/m/Y à H:i') }}</p>
+    <div class="row g-4 mb-4">
+        <div class="col-md-8">
+            <div class="card h-100">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="bi bi-info-circle"></i> Informations du tournoi</h5>
                 </div>
-                <div class="col-md-6">
-                    <p><i class="bi bi-people"></i> <strong>Joueurs inscrits :</strong> {{ tournament.participants|length }} / {{ tournament.maxPlayers }}</p>
-                    <p><i class="bi bi-trophy"></i> <strong>Statut :</strong> {{ tournament.status.value }}</p>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-sm-6">
+                            <div class="stats-card text-center">
+                                <i class="bi bi-calendar-event text-primary"></i>
+                                <h6 class="text-muted mb-1">Date de début</h6>
+                                <strong>{{ tournament.startDate|date('d/m/Y à H:i') }}</strong>
+                            </div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="stats-card text-center">
+                                <i class="bi bi-calendar-check text-success"></i>
+                                <h6 class="text-muted mb-1">Date de fin</h6>
+                                <strong>{{ tournament.endDate|date('d/m/Y à H:i') }}</strong>
+                            </div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="stats-card text-center">
+                                <i class="bi bi-people text-info"></i>
+                                <h6 class="text-muted mb-1">Joueurs inscrits</h6>
+                                <strong class="fs-4">{{ tournament.participants|length }} / {{ tournament.maxPlayers }}</strong>
+                            </div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="stats-card text-center">
+                                <i class="bi bi-controller text-warning"></i>
+                                <h6 class="text-muted mb-1">Matchs</h6>
+                                <strong class="fs-4">{{ tournament.games|length }}</strong>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
-
-            {% if is_granted('ROLE_USER') %}
-                <hr>
-                {% set isRegistered = tournament.participants.contains(app.user) %}
-                {% if tournament.status.value == 'OPEN' %}
-                    {% if isRegistered %}
-                        <div class="alert alert-info mb-3">
-                            <i class="bi bi-check-circle"></i> Vous êtes inscrit à ce tournoi
-                        </div>
-                        <form method="post" action="{{ path('app_tournament_unregister', {id: tournament.id}) }}">
-                            <button type="submit" class="btn btn-warning">
-                                <i class="bi bi-x-circle"></i> Se désinscrire du tournoi
-                            </button>
-                        </form>
-                    {% else %}
-                        {% if tournament.participants|length >= tournament.maxPlayers %}
-                            <div class="alert alert-danger">
-                                <i class="bi bi-exclamation-triangle"></i> Ce tournoi est complet
-                            </div>
+        </div>
+        
+        <div class="col-md-4">
+            <div class="card h-100">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="bi bi-person-check"></i> Inscription</h5>
+                </div>
+                <div class="card-body d-flex flex-column justify-content-center">
+                    {% if is_granted('ROLE_USER') %}
+                        {% set isRegistered = tournament.participants.contains(app.user) %}
+                        {% if tournament.status.value == 'OPEN' %}
+                            {% if isRegistered %}
+                                <div class="text-center mb-3">
+                                    <i class="bi bi-check-circle-fill text-success fs-1"></i>
+                                    <p class="text-success fw-bold mt-2">Vous êtes inscrit !</p>
+                                </div>
+                                <form method="post" action="{{ path('app_tournament_unregister', {id: tournament.id}) }}">
+                                    <button type="submit" class="btn btn-warning w-100">
+                                        <i class="bi bi-x-circle"></i> Se désinscrire
+                                    </button>
+                                </form>
+                            {% else %}
+                                {% if tournament.participants|length >= tournament.maxPlayers %}
+                                    <div class="text-center">
+                                        <i class="bi bi-exclamation-triangle-fill text-danger fs-1"></i>
+                                        <p class="text-danger fw-bold mt-2">Tournoi complet</p>
+                                    </div>
+                                {% else %}
+                                    <form method="post" action="{{ path('app_tournament_register', {id: tournament.id}) }}">
+                                        <button type="submit" class="btn btn-success btn-lg w-100 mb-2">
+                                            <i class="bi bi-plus-circle"></i> S'inscrire
+                                        </button>
+                                        <p class="text-center text-muted mb-0">
+                                            <small><i class="bi bi-hourglass-split"></i> {{ tournament.maxPlayers - tournament.participants|length }} place(s) restante(s)</small>
+                                        </p>
+                                    </form>
+                                {% endif %}
+                            {% endif %}
                         {% else %}
-                            <form method="post" action="{{ path('app_tournament_register', {id: tournament.id}) }}">
-                                <button type="submit" class="btn btn-success btn-lg">
-                                    <i class="bi bi-plus-circle"></i> S'inscrire au tournoi
-                                </button>
-                                <small class="d-block mt-2 text-muted">
-                                    {{ tournament.maxPlayers - tournament.participants|length }} place(s) restante(s)
-                                </small>
-                            </form>
+                            <div class="text-center">
+                                <i class="bi bi-lock-fill text-secondary fs-1"></i>
+                                <p class="text-muted mt-2">Inscriptions fermées</p>
+                            </div>
                         {% endif %}
+                    {% else %}
+                        <div class="text-center">
+                            <i class="bi bi-person-lock text-muted fs-1"></i>
+                            <p class="text-muted mt-2">Connectez-vous pour vous inscrire</p>
+                            <a href="{{ path('app_login') }}" class="btn btn-primary">
+                                <i class="bi bi-box-arrow-in-right"></i> Connexion
+                            </a>
+                        </div>
                     {% endif %}
-                {% else %}
-                    <div class="alert alert-secondary">
-                        <i class="bi bi-info-circle"></i> Les inscriptions sont fermées pour ce tournoi
-                    </div>
-                {% endif %}
-            {% endif %}
+                </div>
+            </div>
         </div>
     </div>
 
     {% if tournament.participants|length > 0 %}
         <div class="card mb-4">
             <div class="card-header">
-                <h5 class="mb-0">Participants ({{ tournament.participants|length }})</h5>
+                <h5 class="mb-0"><i class="bi bi-people-fill"></i> Participants ({{ tournament.participants|length }})</h5>
             </div>
             <div class="card-body">
-                <div class="row">
+                <div class="row g-2">
                     {% for participant in tournament.participants %}
-                        <div class="col-md-6 col-lg-4 mb-2">
-                            <div class="d-flex align-items-center">
-                                <i class="bi bi-person-circle fs-4 me-2 text-primary"></i>
-                                <span>{{ participant.email }}</span>
+                        <div class="col-md-4 col-lg-3">
+                            <div class="player-badge">
+                                <i class="bi bi-person-circle"></i>
+                                {{ participant.email }}
                             </div>
                         </div>
                     {% endfor %}
@@ -107,72 +167,81 @@
     {% endif %}
 
     {% if tournament.games|length > 0 %}
-        <h3 class="mb-3">Matchs du tournoi</h3>
+        <h3 class="mb-3"><i class="bi bi-controller"></i> Matchs du tournoi</h3>
         
         {% for roundNumber, games in gamesByRound %}
             <div class="card mb-3">
-                <div class="card-header">
-                    <h5 class="mb-0">Tour {{ roundNumber }}</h5>
+                <div class="card-header bg-dark text-white">
+                    <h5 class="mb-0"><i class="bi bi-layers"></i> Tour {{ roundNumber }}</h5>
                 </div>
-                <div class="card-body">
-                    <div class="list-group">
-                        {% for game in games %}
-                            <div class="list-group-item">
-                                <div class="d-flex justify-content-between align-items-center">
-                                    <div>
+                <div class="card-body p-0">
+                    {% for game in games %}
+                        <div class="match-card m-3">
+                            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                                <div class="d-flex align-items-center gap-3 flex-grow-1">
+                                    <div class="player-badge {% if game.winner and game.winner == game.player1 %}winner{% endif %}">
                                         {% if game.player1 %}
-                                            <strong>{{ game.player1.email }}</strong>
+                                            <i class="bi bi-person-fill"></i>
+                                            {{ game.player1.email }}
+                                            {% if game.winner and game.winner == game.player1 %}
+                                                <i class="bi bi-trophy-fill text-warning"></i>
+                                            {% endif %}
                                         {% else %}
-                                            <span class="text-muted">En attente...</span>
-                                        {% endif %}
-                                        
-                                        <span class="text-muted">vs</span> 
-                                        
-                                        {% if game.player2 %}
-                                            <strong>{{ game.player2.email }}</strong>
-                                        {% else %}
-                                            <span class="text-muted">En attente...</span>
-                                        {% endif %}
-                                        
-                                        {% if game.winner %}
-                                            <br>
-                                            <small class="text-success">
-                                                <i class="bi bi-trophy-fill"></i> Vainqueur : {{ game.winner.email }}
-                                            </small>
+                                            <i class="bi bi-hourglass-split"></i>
+                                            En attente...
                                         {% endif %}
                                     </div>
-                                    <div>
-                                        {% if game.status.value == 'FINISHED' %}
-                                            <span class="badge bg-success">Terminé</span>
-                                        {% elseif game.status.value == 'CONFLICT' %}
-                                            <span class="badge bg-danger">Conflit</span>
-                                        {% elseif game.status.value == 'WAITING_VALIDATION' %}
-                                            <span class="badge bg-warning">En attente</span>
+                                    
+                                    <span class="vs-badge">VS</span>
+                                    
+                                    <div class="player-badge {% if game.winner and game.winner == game.player2 %}winner{% endif %}">
+                                        {% if game.player2 %}
+                                            <i class="bi bi-person-fill"></i>
+                                            {{ game.player2.email }}
+                                            {% if game.winner and game.winner == game.player2 %}
+                                                <i class="bi bi-trophy-fill text-warning"></i>
+                                            {% endif %}
                                         {% else %}
-                                            <span class="badge bg-secondary">En attente</span>
-                                        {% endif %}
-                                        
-                                        {% if is_granted('ROLE_USER') and (app.user == game.player1 or app.user == game.player2) %}
-                                            <a href="{{ path('app_game_show', {id: game.id}) }}" class="btn btn-sm btn-primary ms-2">
-                                                Voir
-                                            </a>
+                                            <i class="bi bi-hourglass-split"></i>
+                                            En attente...
                                         {% endif %}
                                     </div>
                                 </div>
+                                
+                                <div class="d-flex align-items-center gap-2">
+                                    {% if game.status.value == 'FINISHED' %}
+                                        <span class="badge bg-success"><i class="bi bi-check-circle"></i> Terminé</span>
+                                    {% elseif game.status.value == 'CONFLICT' %}
+                                        <span class="badge bg-danger pulse"><i class="bi bi-exclamation-triangle"></i> Conflit</span>
+                                    {% elseif game.status.value == 'WAITING_VALIDATION' %}
+                                        <span class="badge bg-warning text-dark"><i class="bi bi-hourglass-split"></i> En attente</span>
+                                    {% else %}
+                                        <span class="badge bg-secondary"><i class="bi bi-clock"></i> À jouer</span>
+                                    {% endif %}
+                                    
+                                    {% if is_granted('ROLE_USER') and (app.user == game.player1 or app.user == game.player2) %}
+                                        <a href="{{ path('app_game_show', {id: game.id}) }}" class="btn btn-primary btn-sm">
+                                            <i class="bi bi-eye"></i> Voir
+                                        </a>
+                                    {% endif %}
+                                </div>
                             </div>
-                        {% endfor %}
-                    </div>
+                        </div>
+                    {% endfor %}
                 </div>
             </div>
         {% endfor %}
     {% else %}
-        <div class="alert alert-info">
-            <i class="bi bi-info-circle"></i> Aucun match n'a encore été créé pour ce tournoi.
+        <div class="alert alert-info text-center">
+            <i class="bi bi-info-circle fs-1 d-block mb-2"></i>
+            <p class="mb-0">Aucun match n'a encore été créé pour ce tournoi.</p>
         </div>
     {% endif %}
 
-    <a href="{{ path('app_tournament_index') }}" class="btn btn-secondary mt-3">
-        <i class="bi bi-arrow-left"></i> Retour à la liste des tournois
-    </a>
+    <div class="text-center mt-4">
+        <a href="{{ path('app_tournament_index') }}" class="btn btn-outline-secondary btn-lg">
+            <i class="bi bi-arrow-left"></i> Retour à la liste des tournois
+        </a>
+    </div>
 </div>
 {% endblock %}

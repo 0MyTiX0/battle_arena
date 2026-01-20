@@ -1,43 +1,114 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Édition du Match{% endblock %}
+{% block title %}Arbitrage du Match - Battle Arena{% endblock %}
 
 {% block body %}
-<div class="container mt-4">
-    <h1>Arbitrage du match</h1>
-    
-    <div class="card bg-light mb-4">
-        <div class="card-body">
-            <h5 class="card-title">Rappel des faits (Déclarations des joueurs)</h5>
-            <ul>
-                <li><strong>Joueur 1 ({{ game.player1.email }})</strong> a déclaré vainqueur : 
-                    <span class="text-primary">{{ game.declaredWinnerByPlayer1 ? game.declaredWinnerByPlayer1.email : 'Aucun vote' }}</span>
-                </li>
-                <li><strong>Joueur 2 ({{ game.player2.email }})</strong> a déclaré vainqueur : 
-                    <span class="text-primary">{{ game.declaredWinnerByPlayer2 ? game.declaredWinnerByPlayer2.email : 'Aucun vote' }}</span>
-                </li>
-            </ul>
+<div class="page-header" style="background: var(--dark-gradient);">
+    <div class="container">
+        <h1><i class="bi bi-gavel"></i> Arbitrage du Match</h1>
+        <p class="lead mb-0">Résolution de conflit entre joueurs</p>
+    </div>
+</div>
+
+<div class="container">
+    <div class="row g-4">
+        <div class="col-md-4">
+            <div class="card h-100 border-info">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0"><i class="bi bi-clipboard-data"></i> Déclarations des joueurs</h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-4">
+                        <h6 class="text-muted">Joueur 1</h6>
+                        <div class="player-badge mb-2">
+                            <i class="bi bi-person-fill"></i> {{ game.player1.email }}
+                        </div>
+                        <p class="mb-0">
+                            <i class="bi bi-flag"></i> A déclaré vainqueur :
+                            <br>
+                            <strong class="text-primary">
+                                {{ game.declaredWinnerByPlayer1 ? game.declaredWinnerByPlayer1.email : 'Aucun vote' }}
+                            </strong>
+                        </p>
+                    </div>
+                    
+                    <hr>
+                    
+                    <div>
+                        <h6 class="text-muted">Joueur 2</h6>
+                        <div class="player-badge mb-2">
+                            <i class="bi bi-person-fill"></i> {{ game.player2.email }}
+                        </div>
+                        <p class="mb-0">
+                            <i class="bi bi-flag"></i> A déclaré vainqueur :
+                            <br>
+                            <strong class="text-primary">
+                                {{ game.declaredWinnerByPlayer2 ? game.declaredWinnerByPlayer2.email : 'Aucun vote' }}
+                            </strong>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="bi bi-pencil-square"></i> Formulaire de décision</h5>
+                </div>
+                <div class="card-body">
+                    {{ form_start(form, {'attr': {'class': 'needs-validation'}}) }}
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label"><i class="bi bi-person"></i> Joueur 1</label>
+                                {{ form_widget(form.player1, {'attr': {'class': 'form-select'}}) }}
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label"><i class="bi bi-person"></i> Joueur 2</label>
+                                {{ form_widget(form.player2, {'attr': {'class': 'form-select'}}) }}
+                            </div>
+                        </div>
+                        
+                        <div class="alert alert-warning mb-3">
+                            <i class="bi bi-exclamation-triangle-fill"></i>
+                            <strong>Zone de décision :</strong> Désignez le vainqueur officiel ci-dessous.
+                        </div>
+                        
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label"><i class="bi bi-trophy"></i> Vainqueur officiel</label>
+                                {{ form_widget(form.winner, {'attr': {'class': 'form-select form-select-lg'}}) }}
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label"><i class="bi bi-info-circle"></i> Statut</label>
+                                {{ form_widget(form.status, {'attr': {'class': 'form-select'}}) }}
+                            </div>
+                        </div>
+                        
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-6">
+                                <label class="form-label"><i class="bi bi-trophy-fill"></i> Tournoi</label>
+                                {{ form_widget(form.tournament, {'attr': {'class': 'form-select'}}) }}
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label"><i class="bi bi-layers"></i> Tour</label>
+                                {{ form_widget(form.round, {'attr': {'class': 'form-control'}}) }}
+                            </div>
+                        </div>
+
+                        <button class="btn btn-success btn-lg w-100">
+                            <i class="bi bi-check-circle"></i> Enregistrer la décision
+                        </button>
+                    {{ form_end(form) }}
+                </div>
+            </div>
         </div>
     </div>
 
-    {{ form_start(form) }}
-        <div class="row">
-            <div class="col-md-6">{{ form_row(form.player1) }}</div>
-            <div class="col-md-6">{{ form_row(form.player2) }}</div>
-        </div>
-        
-        <div class="alert alert-warning">
-            <strong>Zone de décision :</strong> Désignez le vainqueur officiel ci-dessous.
-        </div>
-        
-        {{ form_row(form.winner) }}
-        {{ form_row(form.status) }}
-        {{ form_row(form.tournament) }}
-        {{ form_row(form.round) }}
-
-        <button class="btn btn-success w-100">Enregistrer la décision</button>
-    {{ form_end(form) }}
-
-    <a href="{{ path('admin_game_index') }}" class="btn btn-link mt-3">Retour à la liste</a>
+    <div class="text-center mt-4">
+        <a href="{{ path('admin_game_index') }}" class="btn btn-outline-secondary btn-lg">
+            <i class="bi bi-arrow-left"></i> Retour à la liste
+        </a>
+    </div>
 </div>
 {% endblock %}

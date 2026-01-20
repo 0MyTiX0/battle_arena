@@ -1,73 +1,84 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Gestion des Tournois{% endblock %}
+{% block title %}Gestion des Tournois - Battle Arena{% endblock %}
 
 {% block body %}
-<div class="container mt-4">
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <h1>🏆 Gestion des Tournois</h1>
-        <a href="{{ path('admin_tournament_new') }}" class="btn btn-success">
-            <i class="bi bi-plus-circle"></i> Créer un tournoi
-        </a>
+<div class="page-header" style="background: var(--dark-gradient);">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+                <h1><i class="bi bi-trophy-fill"></i> Gestion des Tournois</h1>
+                <p class="lead mb-0">Créez et gérez vos compétitions</p>
+            </div>
+            <a href="{{ path('admin_tournament_new') }}" class="btn btn-success btn-lg">
+                <i class="bi bi-plus-circle"></i> Créer un tournoi
+            </a>
+        </div>
     </div>
+</div>
 
+<div class="container">
     {% for message in app.flashes('success') %}
         <div class="alert alert-success alert-dismissible fade show" role="alert">
-            {{ message }}
+            <i class="bi bi-check-circle"></i> {{ message }}
             <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
         </div>
     {% endfor %}
 
     {% if tournaments|length > 0 %}
-        <div class="table-responsive">
-            <table class="table table-striped table-hover">
-                <thead class="table-dark">
-                    <tr>
-                        <th>Nom</th>
-                        <th>Dates</th>
-                        <th>Statut</th>
-                        <th>Joueurs</th>
-                        <th>Matchs</th>
-                        <th>Actions</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for tournament in tournaments %}
-                        <tr>
-                            <td><strong>{{ tournament.name }}</strong></td>
-                            <td>
-                                <small>
-                                    Du {{ tournament.startDate|date('d/m/Y') }}<br>
-                                    au {{ tournament.endDate|date('d/m/Y') }}
-                                </small>
-                            </td>
-                            <td>
-                                {% if tournament.status.value == 'OPEN' %}
-                                    <span class="badge bg-info">Ouvert</span>
-                                {% elseif tournament.status.value == 'STARTED' %}
-                                    <span class="badge bg-success">En cours</span>
-                                {% else %}
-                                    <span class="badge bg-secondary">Terminé</span>
-                                {% endif %}
-                            </td>
-                            <td>
-                                {{ tournament.participants|length }} / {{ tournament.maxPlayers }}
-                                {% if tournament.participants|length >= tournament.maxPlayers %}
-                                    <span class="badge bg-danger">Complet</span>
-                                {% endif %}
-                            </td>
-                            <td>{{ tournament.games|length }} match(s)</td>
-                            <td>
-                                <div class="btn-group btn-group-sm" role="group">
-                                    <a href="{{ path('app_tournament_show', {id: tournament.id}) }}" 
-                                       class="btn btn-outline-primary" 
-                                       title="Voir">
-                                        <i class="bi bi-eye"></i>
-                                    </a>
-                                    <a href="{{ path('admin_tournament_edit', {id: tournament.id}) }}" 
-                                       class="btn btn-outline-warning" 
-                                       title="Modifier">
-                                        <i class="bi bi-pencil"></i>
+        <div class="card">
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-dark">
+                            <tr>
+                                <th><i class="bi bi-trophy"></i> Nom</th>
+                                <th><i class="bi bi-calendar"></i> Dates</th>
+                                <th><i class="bi bi-info-circle"></i> Statut</th>
+                                <th><i class="bi bi-people"></i> Joueurs</th>
+                                <th><i class="bi bi-controller"></i> Matchs</th>
+                                <th class="text-end">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for tournament in tournaments %}
+                                <tr>
+                                    <td><strong>{{ tournament.name }}</strong></td>
+                                    <td>
+                                        <small>
+                                            <i class="bi bi-calendar-event text-primary"></i> {{ tournament.startDate|date('d/m/Y') }}<br>
+                                            <i class="bi bi-calendar-check text-success"></i> {{ tournament.endDate|date('d/m/Y') }}
+                                        </small>
+                                    </td>
+                                    <td>
+                                        {% if tournament.status.value == 'OPEN' %}
+                                            <span class="badge bg-info"><i class="bi bi-unlock"></i> Ouvert</span>
+                                        {% elseif tournament.status.value == 'STARTED' %}
+                                            <span class="badge bg-success pulse"><i class="bi bi-play-circle"></i> En cours</span>
+                                        {% else %}
+                                            <span class="badge bg-secondary"><i class="bi bi-check-circle"></i> Terminé</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-primary">{{ tournament.participants|length }} / {{ tournament.maxPlayers }}</span>
+                                        {% if tournament.participants|length >= tournament.maxPlayers %}
+                                            <span class="badge bg-danger">Complet</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-secondary">{{ tournament.games|length }} match(s)</span>
+                                    </td>
+                                    <td class="text-end">
+                                        <div class="btn-group btn-group-sm" role="group">
+                                            <a href="{{ path('app_tournament_show', {id: tournament.id}) }}" 
+                                               class="btn btn-outline-primary" 
+                                               title="Voir">
+                                                <i class="bi bi-eye"></i>
+                                            </a>
+                                            <a href="{{ path('admin_tournament_edit', {id: tournament.id}) }}" 
+                                               class="btn btn-outline-warning" 
+                                               title="Modifier">
+                                                <i class="bi bi-pencil"></i>
                                     </a>
                                     <button type="button" 
                                             class="btn btn-outline-danger" 
@@ -106,14 +117,18 @@
             </table>
         </div>
     {% else %}
-        <div class="alert alert-info">
-            <i class="bi bi-info-circle"></i> Aucun tournoi créé pour le moment.
-            <a href="{{ path('admin_tournament_new') }}" class="alert-link">Créer le premier tournoi</a>
+        <div class="alert alert-info text-center">
+            <i class="bi bi-info-circle fs-1 d-block mb-3"></i>
+            <h4>Aucun tournoi créé</h4>
+            <p class="mb-3">Commencez par créer votre premier tournoi !</p>
+            <a href="{{ path('admin_tournament_new') }}" class="btn btn-success">
+                <i class="bi bi-plus-circle"></i> Créer le premier tournoi
+            </a>
         </div>
     {% endif %}
 
-    <div class="mt-4">
-        <a href="{{ path('app_home') }}" class="btn btn-secondary">
+    <div class="text-center mt-4">
+        <a href="{{ path('app_home') }}" class="btn btn-outline-secondary btn-lg">
             <i class="bi bi-house"></i> Retour à l'accueil
         </a>
     </div>

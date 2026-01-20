@@ -1,85 +1,132 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Administration des Matchs{% endblock %}
+{% block title %}Administration des Matchs - Battle Arena{% endblock %}
 
 {% block body %}
-<div class="container mt-4">
-    <h1>🎛️ Console d'Administration</h1>
+<div class="page-header" style="background: var(--dark-gradient);">
+    <div class="container">
+        <h1><i class="bi bi-gear-wide-connected"></i> Console d'Administration</h1>
+        <p class="lead mb-0">Gestion des matchs et résolution des conflits</p>
+    </div>
+</div>
 
+<div class="container">
     {# CONFLITS #}
     {% if conflicts %}
-        <div class="alert alert-danger mt-4">
-            <h3>⚠️ ATTENTION : {{ conflicts|length }} Conflit(s) à résoudre</h3>
-            <table class="table table-danger">
-                <thead>
-                    <tr>
-                        <th>Match</th>
-                        <th>P1 déclare...</th>
-                        <th>P2 déclare...</th>
-                        <th>Action</th>
-                    </tr>
-                </thead>
-                <tbody>
-                {% for game in conflicts %}
-                    <tr>
-                        <td>{{ game.player1.email }} vs {{ game.player2.email }}</td>
-                        <td>
-                            Vainqueur : {{ game.declaredWinnerByPlayer1 ? game.declaredWinnerByPlayer1.email : '?' }}
-                        </td>
-                        <td>
-                            Vainqueur : {{ game.declaredWinnerByPlayer2 ? game.declaredWinnerByPlayer2.email : '?' }}
-                        </td>
-                        <td>
-                            <a href="{{ path('admin_game_edit', {'id': game.id}) }}" class="btn btn-sm btn-dark">
-                                Trancher le litige
-                            </a>
-                        </td>
-                    </tr>
-                {% endfor %}
-                </tbody>
-            </table>
+        <div class="card mb-4 border-danger">
+            <div class="card-header bg-danger text-white">
+                <h4 class="mb-0">
+                    <i class="bi bi-exclamation-triangle-fill"></i> 
+                    {{ conflicts|length }} Conflit(s) à résoudre
+                </h4>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-danger">
+                            <tr>
+                                <th><i class="bi bi-controller"></i> Match</th>
+                                <th><i class="bi bi-person"></i> P1 déclare...</th>
+                                <th><i class="bi bi-person"></i> P2 déclare...</th>
+                                <th class="text-end">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        {% for game in conflicts %}
+                            <tr>
+                                <td>
+                                    <span class="player-badge">{{ game.player1.email }}</span>
+                                    <span class="vs-badge">VS</span>
+                                    <span class="player-badge">{{ game.player2.email }}</span>
+                                </td>
+                                <td>
+                                    <i class="bi bi-flag"></i>
+                                    {{ game.declaredWinnerByPlayer1 ? game.declaredWinnerByPlayer1.email : 'Aucun vote' }}
+                                </td>
+                                <td>
+                                    <i class="bi bi-flag"></i>
+                                    {{ game.declaredWinnerByPlayer2 ? game.declaredWinnerByPlayer2.email : 'Aucun vote' }}
+                                </td>
+                                <td class="text-end">
+                                    <a href="{{ path('admin_game_edit', {'id': game.id}) }}" class="btn btn-danger btn-sm">
+                                        <i class="bi bi-gavel"></i> Trancher
+                                    </a>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
         </div>
     {% else %}
-        <div class="alert alert-success mt-4">
-            ✅ Aucun conflit en cours. Tout roule.
+        <div class="alert alert-success mb-4">
+            <i class="bi bi-check-circle-fill"></i> 
+            <strong>Aucun conflit en cours.</strong> Tout roule parfaitement !
         </div>
     {% endif %}
 
-    <hr>
-
     {# LISTE GLOBALE #}
-    <h3>Tous les matchs</h3>
-    <table class="table table-striped">
-        <thead>
-            <tr>
-                <th>Tournoi</th>
-                <th>Participants</th>
-                <th>Statut</th>
-                <th>Vainqueur</th>
-                <th>Actions</th>
-            </tr>
-        </thead>
-        <tbody>
-        {% for game in games %}
-            <tr>
-                <td>{{ game.tournament.name }}</td>
-                <td>{{ game.player1.email }} vs {{ game.player2.email }}</td>
-                <td>
-                    <span class="badge bg-{{ game.status.value == 'FINISHED' ? 'success' : (game.status.value == 'CONFLICT' ? 'danger' : 'secondary') }}">
-                        {{ game.status.value }}
-                    </span>
-                </td>
-                <td>{{ game.winner ? game.winner.email : '-' }}</td>
-                <td>
-                    <a href="{{ path('admin_game_edit', {'id': game.id}) }}" class="btn btn-sm btn-outline-primary">Modifier</a>
-                </td>
-            </tr>
-        {% endfor %}
-        </tbody>
-    </table>
+    <div class="card">
+        <div class="card-header">
+            <h4 class="mb-0"><i class="bi bi-list-ul"></i> Tous les matchs</h4>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead class="table-dark">
+                        <tr>
+                            <th><i class="bi bi-trophy"></i> Tournoi</th>
+                            <th><i class="bi bi-people"></i> Participants</th>
+                            <th><i class="bi bi-info-circle"></i> Statut</th>
+                            <th><i class="bi bi-award"></i> Vainqueur</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    {% for game in games %}
+                        <tr>
+                            <td>
+                                <span class="badge bg-secondary">{{ game.tournament.name }}</span>
+                            </td>
+                            <td>
+                                <span class="player-badge">{{ game.player1 ? game.player1.email : 'En attente' }}</span>
+                                <span class="vs-badge">VS</span>
+                                <span class="player-badge">{{ game.player2 ? game.player2.email : 'En attente' }}</span>
+                            </td>
+                            <td>
+                                {% if game.status.value == 'FINISHED' %}
+                                    <span class="badge bg-success"><i class="bi bi-check-circle"></i> Terminé</span>
+                                {% elseif game.status.value == 'CONFLICT' %}
+                                    <span class="badge bg-danger pulse"><i class="bi bi-exclamation-triangle"></i> Conflit</span>
+                                {% elseif game.status.value == 'WAITING_VALIDATION' %}
+                                    <span class="badge bg-warning text-dark"><i class="bi bi-hourglass-split"></i> Validation</span>
+                                {% else %}
+                                    <span class="badge bg-secondary"><i class="bi bi-clock"></i> En attente</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if game.winner %}
+                                    <i class="bi bi-trophy-fill text-warning"></i> {{ game.winner.email }}
+                                {% else %}
+                                    <span class="text-muted">-</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-end">
+                                <a href="{{ path('admin_game_edit', {'id': game.id}) }}" class="btn btn-outline-primary btn-sm">
+                                    <i class="bi bi-pencil"></i> Modifier
+                                </a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
 
-    <div class="mt-4">
-        <a href="{{ path('app_home') }}" class="btn btn-secondary">
+    <div class="text-center mt-4">
+        <a href="{{ path('app_home') }}" class="btn btn-outline-secondary btn-lg">
             <i class="bi bi-house"></i> Retour à l'accueil
         </a>
     </div>

@@ -1,49 +1,68 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Créer un tournoi{% endblock %}
+{% block title %}Créer un tournoi - Battle Arena{% endblock %}
 
 {% block body %}
-<div class="container mt-4">
-    <h1 class="mb-4">🏆 Créer un nouveau tournoi</h1>
+<div class="page-header" style="background: var(--success-gradient);">
+    <div class="container">
+        <h1><i class="bi bi-plus-circle"></i> Créer un nouveau tournoi</h1>
+        <p class="lead mb-0">Configurez les paramètres de votre compétition</p>
+    </div>
+</div>
 
-    <div class="card">
-        <div class="card-body">
-            {{ form_start(form) }}
-                <div class="row">
-                    <div class="col-md-12 mb-3">
-                        {{ form_row(form.name) }}
-                    </div>
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="bi bi-gear"></i> Configuration du tournoi</h5>
                 </div>
+                <div class="card-body">
+                    {{ form_start(form, {'attr': {'class': 'needs-validation'}}) }}
+                        <div class="mb-4">
+                            <label class="form-label"><i class="bi bi-trophy"></i> Nom du tournoi</label>
+                            {{ form_widget(form.name, {'attr': {'class': 'form-control form-control-lg', 'placeholder': 'Ex: Championnat de printemps 2025'}}) }}
+                            {{ form_errors(form.name) }}
+                        </div>
 
-                <div class="row">
-                    <div class="col-md-6 mb-3">
-                        {{ form_row(form.startDate) }}
-                    </div>
-                    <div class="col-md-6 mb-3">
-                        {{ form_row(form.endDate) }}
-                    </div>
-                </div>
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-6">
+                                <label class="form-label"><i class="bi bi-calendar-event"></i> Date de début</label>
+                                {{ form_widget(form.startDate, {'attr': {'class': 'form-control'}}) }}
+                                {{ form_errors(form.startDate) }}
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label"><i class="bi bi-calendar-check"></i> Date de fin</label>
+                                {{ form_widget(form.endDate, {'attr': {'class': 'form-control'}}) }}
+                                {{ form_errors(form.endDate) }}
+                            </div>
+                        </div>
 
-                <div class="row">
-                    <div class="col-md-6 mb-3">
-                        {{ form_row(form.maxPlayers, {
-                            'help': 'Doit être un nombre pair (2, 4, 8, 16, 32, 64, 128...)'
-                        }) }}
-                    </div>
-                    <div class="col-md-6 mb-3">
-                        {{ form_row(form.status) }}
-                    </div>
-                </div>
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-6">
+                                <label class="form-label"><i class="bi bi-people"></i> Nombre max de joueurs</label>
+                                {{ form_widget(form.maxPlayers, {'attr': {'class': 'form-control'}}) }}
+                                <small class="text-muted">Doit être une puissance de 2 (2, 4, 8, 16, 32...)</small>
+                                {{ form_errors(form.maxPlayers) }}
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label"><i class="bi bi-info-circle"></i> Statut</label>
+                                {{ form_widget(form.status, {'attr': {'class': 'form-select'}}) }}
+                                {{ form_errors(form.status) }}
+                            </div>
+                        </div>
 
-                <div class="d-flex justify-content-between">
-                    <a href="{{ path('admin_tournament_index') }}" class="btn btn-secondary">
-                        <i class="bi bi-arrow-left"></i> Annuler
-                    </a>
-                    <button type="submit" class="btn btn-success">
-                        <i class="bi bi-check-circle"></i> Créer le tournoi
-                    </button>
+                        <div class="d-flex justify-content-between">
+                            <a href="{{ path('admin_tournament_index') }}" class="btn btn-outline-secondary btn-lg">
+                                <i class="bi bi-arrow-left"></i> Annuler
+                            </a>
+                            <button type="submit" class="btn btn-success btn-lg">
+                                <i class="bi bi-check-circle"></i> Créer le tournoi
+                            </button>
+                        </div>
+                    {{ form_end(form) }}
                 </div>
-            {{ form_end(form) }}
+            </div>
         </div>
     </div>
 </div>

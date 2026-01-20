@@ -3,61 +3,109 @@
 {% block title %}Match : {{ game.player1.email }} vs {{ game.player2.email }}{% endblock %}
 
 {% block body %}
-<div class="container mt-5">
-    <h1>Arène de Combat</h1>
-    
-    <div class="card mb-4 text-center">
-        <div class="card-header">
-            Match de {{ game.tournament.name }} - Tour {{ game.round }}
+<div class="page-header">
+    <div class="container">
+        <h1><i class="bi bi-controller"></i> Arène de Combat</h1>
+        <p class="lead mb-0">{{ game.tournament.name }} - Tour {{ game.round }}</p>
+    </div>
+</div>
+
+<div class="container">
+    <div class="match-card mb-4">
+        <div class="row align-items-center text-center">
+            <div class="col-md-5">
+                <div class="player-badge fs-5 {% if game.winner and game.winner == game.player1 %}winner{% endif %}">
+                    <i class="bi bi-person-fill fs-3"></i>
+                    <span class="d-block mt-2">{{ game.player1.email }}</span>
+                    {% if game.winner and game.winner == game.player1 %}
+                        <span class="badge bg-warning text-dark mt-2">
+                            <i class="bi bi-trophy-fill"></i> Vainqueur
+                        </span>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="col-md-2">
+                <div class="vs-badge my-3">VS</div>
+            </div>
+            <div class="col-md-5">
+                <div class="player-badge fs-5 {% if game.winner and game.winner == game.player2 %}winner{% endif %}">
+                    <i class="bi bi-person-fill fs-3"></i>
+                    <span class="d-block mt-2">{{ game.player2.email }}</span>
+                    {% if game.winner and game.winner == game.player2 %}
+                        <span class="badge bg-warning text-dark mt-2">
+                            <i class="bi bi-trophy-fill"></i> Vainqueur
+                        </span>
+                    {% endif %}
+                </div>
+            </div>
         </div>
-        <div class="card-body">
-            <h2 class="card-title">
-                <span class="badge bg-primary">{{ game.player1.email }}</span>
-                VS 
-                <span class="badge bg-danger">{{ game.player2.email }}</span>
-            </h2>
-            <p class="card-text mt-3">Statut : <strong>{{ game.status.value }}</strong></p>
-            
+        
+        <div class="text-center mt-4">
             {% if game.status.value == 'FINISHED' %}
-                <div class="alert alert-success">
-                    Vainqueur officiel : {{ game.winner.email }} 🏆
-                </div>
+                <span class="badge bg-success fs-5 px-4 py-2">
+                    <i class="bi bi-check-circle"></i> Match terminé
+                </span>
             {% elseif game.status.value == 'CONFLICT' %}
-                <div class="alert alert-warning">
-                    ⚠️ Ce match est en conflit. Veuillez attendre la décision d'un administrateur.
-                </div>
+                <span class="badge bg-danger fs-5 px-4 py-2 pulse">
+                    <i class="bi bi-exclamation-triangle"></i> Conflit
+                </span>
+            {% elseif game.status.value == 'WAITING_VALIDATION' %}
+                <span class="badge bg-warning text-dark fs-5 px-4 py-2">
+                    <i class="bi bi-hourglass-split"></i> En attente de validation
+                </span>
+            {% else %}
+                <span class="badge bg-secondary fs-5 px-4 py-2">
+                    <i class="bi bi-clock"></i> À jouer
+                </span>
             {% endif %}
         </div>
     </div>
+
+    {% if game.status.value == 'FINISHED' %}
+        <div class="alert alert-success text-center">
+            <i class="bi bi-trophy-fill fs-1 d-block mb-2 text-warning"></i>
+            <h4>Vainqueur officiel : {{ game.winner.email }}</h4>
+        </div>
+    {% elseif game.status.value == 'CONFLICT' %}
+        <div class="alert alert-warning text-center">
+            <i class="bi bi-exclamation-triangle-fill fs-1 d-block mb-2"></i>
+            <h4>Match en conflit</h4>
+            <p class="mb-0">Les déclarations des joueurs ne correspondent pas. Un administrateur tranchera.</p>
+        </div>
+    {% endif %}
 
     {% set currentUserHasVoted = (app.user == game.player1 and game.declaredWinnerByPlayer1) or (app.user == game.player2 and game.declaredWinnerByPlayer2) %}
 
     {% if game.status.value != 'FINISHED' and game.status.value != 'CONFLICT' %}
         {% if not currentUserHasVoted %}
             <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="bi bi-flag"></i> Déclarer le résultat</h5>
+                </div>
                 <div class="card-body">
-                    <h3>Déclarer le résultat</h3>
-                    <p>Le match est terminé ? Dites-nous qui a gagné.</p>
+                    <p class="text-muted">Le match est terminé ? Dites-nous qui a gagné.</p>
                     
-                    {{ form_start(form) }}
+                    {{ form_start(form, {'attr': {'class': 'needs-validation'}}) }}
                         {{ form_widget(form) }}
                     {{ form_end(form) }}
                 </div>
             </div>
         {% else %}
-            <div class="alert alert-info">
-                Vous avez déjà déclaré votre résultat. En attente de l'adversaire...
+            <div class="alert alert-info text-center">
+                <i class="bi bi-hourglass-split fs-1 d-block mb-2"></i>
+                <h5>En attente de l'adversaire</h5>
+                <p class="mb-0">Vous avez déjà déclaré votre résultat. En attente de la déclaration adverse...</p>
             </div>
         {% endif %}
     {% endif %}
 
-    <div class="mt-3">
+    <div class="text-center mt-4">
         {% if game.tournament %}
-            <a href="{{ path('app_tournament_show', {id: game.tournament.id}) }}" class="btn btn-secondary">
+            <a href="{{ path('app_tournament_show', {id: game.tournament.id}) }}" class="btn btn-outline-secondary btn-lg me-2">
                 <i class="bi bi-arrow-left"></i> Retour au tournoi
             </a>
         {% endif %}
-        <a href="{{ path('app_home') }}" class="btn btn-outline-secondary">
+        <a href="{{ path('app_home') }}" class="btn btn-outline-primary btn-lg">
             <i class="bi bi-house"></i> Accueil
         </a>
     </div>
