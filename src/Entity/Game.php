@@ -15,11 +15,11 @@ class Game
     private ?int $id = null;
 
     #[ORM\ManyToOne(inversedBy: 'matchesAsPlayer1')]
-    #[ORM\JoinColumn(nullable: false)]
+    #[ORM\JoinColumn(nullable: true)]
     private ?User $player1 = null;
 
     #[ORM\ManyToOne]
-    #[ORM\JoinColumn(nullable: false)]
+    #[ORM\JoinColumn(nullable: true)]
     private ?User $player2 = null;
 
     #[ORM\ManyToOne(inversedBy: 'wonMatches')]
