@@ -5,6 +5,7 @@ namespace App\Controller;
 use App\Entity\Game;
 use App\Enum\GameStatus;
 use App\Form\GameResultType;
+use App\Service\TournamentBracketGenerator;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -17,8 +18,12 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 class GameController extends AbstractController
 {
     #[Route('/{id}', name: 'app_game_show', methods: ['GET', 'POST'])]
-    public function show(Game $game, Request $request, EntityManagerInterface $entityManager): Response
-    {
+    public function show(
+        Game $game, 
+        Request $request, 
+        EntityManagerInterface $entityManager,
+        TournamentBracketGenerator $bracketGenerator
+    ): Response {
         $user = $this->getUser();
 
         if ($game->getPlayer1() !== $user && $game->getPlayer2() !== $user) {
@@ -52,6 +57,15 @@ class GameController extends AbstractController
                 if ($p1Vote === $p2Vote) {
                     $game->setWinner($p1Vote);
                     $game->setStatus(GameStatus::FINISHED);
+                    
+                    $entityManager->flush();
+                    
+                    // Faire avancer le vainqueur au tour suivant
+                    $bracketGenerator->advanceWinner($game);
+                    
+                    // Vérifier si le tournoi est terminé
+                    $bracketGenerator->checkTournamentCompletion($game->getTournament());
+                    
                     $this->addFlash('success', 'Match validé ! Félicitations au vainqueur.');
                 } else {
                     $game->setStatus(GameStatus::CONFLICT);
