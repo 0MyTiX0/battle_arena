@@ -34,10 +34,18 @@
                 {% endif %}
                 
                 {% if is_granted('ROLE_ADMIN') %}
-                    <li class="nav-item">
-                        <a class="nav-link text-warning" href="{{ path('admin_game_index') }}">
-                            <i class="bi bi-shield-lock"></i> Admin Dashboard
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle text-warning" href="#" role="button" data-bs-toggle="dropdown">
+                            <i class="bi bi-shield-lock"></i> Administration
                         </a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="{{ path('admin_game_index') }}">
+                                <i class="bi bi-controller"></i> Gestion des matchs
+                            </a></li>
+                            <li><a class="dropdown-item" href="{{ path('admin_tournament_index') }}">
+                                <i class="bi bi-trophy"></i> Gestion des tournois
+                            </a></li>
+                        </ul>
                     </li>
                 {% endif %}
             </ul>
