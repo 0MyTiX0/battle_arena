@@ -6,6 +6,7 @@ use App\Entity\Game;
 use App\Enum\GameStatus;
 use App\Form\GameAdminType;
 use App\Repository\GameRepository;
+use App\Service\TournamentBracketGenerator;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -31,17 +32,28 @@ class GameController extends AbstractController
     }
 
     #[Route('/{id}/edit', name: 'admin_game_edit', methods: ['GET', 'POST'])]
-    public function edit(Request $request, Game $game, EntityManagerInterface $entityManager): Response
-    {
+    public function edit(
+        Request $request, 
+        Game $game, 
+        EntityManagerInterface $entityManager,
+        TournamentBracketGenerator $bracketGenerator
+    ): Response {
         $form = $this->createForm(GameAdminType::class, $game);
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
-            if ($game->getWinner() && $game->getStatus() === GameStatus::CONFLICT) {
-                 $game->setStatus(GameStatus::FINISHED);
+            $wasConflict = $game->getStatus() === GameStatus::CONFLICT;
+            
+            if ($game->getWinner() && $wasConflict) {
+                $game->setStatus(GameStatus::FINISHED);
             }
 
             $entityManager->flush();
+
+            if ($wasConflict && $game->getWinner() && $game->getStatus() === GameStatus::FINISHED) {
+                $bracketGenerator->advanceWinner($game);
+                $bracketGenerator->checkTournamentCompletion($game->getTournament());
+            }
 
             $this->addFlash('success', 'Le match a été mis à jour par l\'arbitrage.');
 
@@ -54,7 +66,6 @@ class GameController extends AbstractController
         ]);
     }
     
-    // Rajouter une méthode pour supprimer un match si besoin
 
     #[Route('/admin/tournament/{id}/pdf', name: 'admin_tournament_pdf')]
     public function generatePdf(int $id, MessageBusInterface $bus): Response
@@ -63,6 +74,6 @@ class GameController extends AbstractController
 
         $this->addFlash('success', 'La génération du PDF est lancée en fond ! Il sera disponible dans quelques secondes.');
 
-        return $this->redirectToRoute('admin_game_index'); // Ou vers la liste des tournois
+        return $this->redirectToRoute('admin_game_index');
     }
 }
